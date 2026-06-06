@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+:root {
+  /* Dark theme (default) */
+  --surface-base:    #0a0e17;
+  --surface-card:    #111827;
+  --surface-inset:   #0a0e17;
+  --surface-overlay: #050810;
+  --surface-header:  #0d1220;
+  --surface-thead:   #0d1420;
+  --text-primary:    #f1f5f9;
+  --text-secondary:  #94a3b8;
+  --text-muted:      #64748b;
+  --text-faint:      #334155;
+  --border-subtle:   rgba(255,255,255,0.05);
+  --border-base:     rgba(255,255,255,0.1);
+  /* Semantic aliases for theme-adaptive patterns */
+  --text-on-surface: #f1f5f9;
+  --text-soft:       #cbd5e1;
+  --ui-hover:        rgba(255,255,255,0.07);
+  --ui-selected:     rgba(255,255,255,0.10);
+  --ui-ghost-border: rgba(255,255,255,0.12);
+  --ui-strong-border:rgba(255,255,255,0.20);
+  --code-bg:         rgba(0,0,0,0.35);
+}
+
+[data-theme="light"] {
+  --surface-base:    #d8dde8;
+  --surface-card:    #e4e9f2;
+  --surface-inset:   #cdd3df;
+  --surface-overlay: #0f172acc;
+  --surface-header:  #1e293b;
+  --surface-thead:   #c8cedb;
+  --text-primary:    #0f172a;
+  --text-secondary:  #3a4a60;
+  --text-muted:      #556070;
+  --text-faint:      #7a8898;
+  --border-subtle:   rgba(0,0,0,0.09);
+  --border-base:     rgba(0,0,0,0.16);
+  /* Semantic aliases for theme-adaptive patterns */
+  --text-on-surface: #0f172a;
+  --text-soft:       #2d3f55;
+  --ui-hover:        rgba(0,0,0,0.06);
+  --ui-selected:     rgba(0,0,0,0.09);
+  --ui-ghost-border: rgba(0,0,0,0.14);
+  --ui-strong-border:rgba(0,0,0,0.22);
+  --code-bg:         rgba(0,0,0,0.08);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.05) transparent;
+}
+[data-theme="light"] * {
+  scrollbar-color: rgba(0,0,0,0.1) transparent;
+}
+
+*::-webkit-scrollbar { width: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+body {
+  background: var(--surface-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.2s, color 0.2s;
+}
+
+select option {
+  background: var(--surface-inset);
+  color: var(--text-primary);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.3;
+}

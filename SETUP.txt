@@ -1,0 +1,177 @@
+================================================================================
+ISLE SKIN LAB — SETUP GUIDE
+================================================================================
+
+Generate, preview, and share dinosaur skins for The Isle: Aftermath.
+
+This repo is the source code only. You bring your own 3D models and (optional)
+Supabase backend. Nothing personal is bundled — clone it, configure .env, run it.
+
+
+--------------------------------------------------------------------------------
+WHAT WORKS WITHOUT ANY SETUP
+--------------------------------------------------------------------------------
+
+After npm install + npm run dev:
+
+  - Seed-based skin generation (normal, albino, glitch modes)
+  - Sidebar presets and manual color editing
+  - Import / export skin JSON and hex palettes
+  - SVG 2D preview
+  - Personal presets (saved in browser localStorage)
+  - Share links (?seed=, ?mode=, ?c= for manual skins, etc.)
+
+Gallery, cloud save, photo upload, and analytics require your own Supabase
+project (see below). 3D mesh preview requires your own hosted asset files.
+
+
+--------------------------------------------------------------------------------
+REQUIREMENTS
+--------------------------------------------------------------------------------
+
+  - Node.js 18+ (20 recommended)
+  - npm
+
+
+--------------------------------------------------------------------------------
+QUICK START (LOCAL)
+--------------------------------------------------------------------------------
+
+  1. Clone the repo
+  2. npm install
+  3. Copy .env.example to .env  (leave blank for skin-lab-only mode)
+  4. npm run dev
+  5. Open http://localhost:5173
+
+
+--------------------------------------------------------------------------------
+ENVIRONMENT VARIABLES (.env)
+--------------------------------------------------------------------------------
+
+All variables are optional. Vite bakes them in at build time — set them before
+npm run build if you deploy a hosted copy.
+
+  VITE_SUPABASE_URL
+    Your Supabase project URL (https://YOUR_PROJECT.supabase.co)
+    Required for: gallery, save skins, photo upload, activity analytics
+
+  VITE_SUPABASE_ANON_KEY
+    Your Supabase anon/public key
+    Required for: same features as above
+
+  VITE_DINO_ASSET_BASE
+    Public URL to your species folder, ending in:
+      .../evrima-dino-assets-v1/species
+    Required for: 3D mesh preview in the skin editor
+    Example (Supabase Storage):
+      https://YOUR_PROJECT.supabase.co/storage/v1/object/public/dino-assets/evrima-dino-assets-v1/species
+
+NEVER commit .env to git. It is listed in .gitignore.
+
+
+--------------------------------------------------------------------------------
+3D DINO ASSETS (YOUR OWN MODELS)
+--------------------------------------------------------------------------------
+
+The app does NOT ship 3D meshes or textures. You must host them yourself.
+
+Folder layout (under your VITE_DINO_ASSET_BASE):
+
+  evrima-dino-assets-v1/species/
+    tyrannosaurus/
+      mesh.glb
+      pattern-adult-1.png
+      pattern-adult-2.png
+      pattern-adult-3.png
+      pattern-hatchling.png
+      pattern-juvenile.png
+      detail-mask.png   (optional per species)
+      rac.png
+      normal.png
+    carnotaurus/
+      ...
+    (one folder per species)
+
+Folder names must match DINO_ASSET_ID in src/dinoAssets.ts
+(e.g. tyrannosaurus, not "Tyrannosaurus Rex").
+
+After uploading assets, regenerate the file manifest:
+
+  MANIFEST_URL=https://YOUR_HOST/.../manifest.json npm run sync:species-files
+
+This updates src/speciesFiles.ts so the 3D loader skips missing optional files.
+
+See public/dino-assets/README.md for more detail.
+
+
+--------------------------------------------------------------------------------
+SUPABASE (OPTIONAL — COMMUNITY FEATURES)
+--------------------------------------------------------------------------------
+
+To enable gallery, save-to-cloud, photos, voting, and analytics:
+
+  1. Create a Supabase project at https://supabase.com
+  2. Apply SQL migrations in supabase/migrations/ (SQL Editor or Supabase CLI)
+  3. Deploy the Edge Function: supabase/functions/upload-dino-photo
+  4. Create Storage bucket "dino-assets" (see migration 20260603120000_...)
+  5. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env
+  6. Rebuild if deploying: npm run build
+
+Without Supabase, those UI buttons stay disabled and a banner explains why.
+Core skin generation still works.
+
+
+--------------------------------------------------------------------------------
+COMMANDS
+--------------------------------------------------------------------------------
+
+  npm run dev          Dev server (http://localhost:5173)
+  npm run build        Production build → dist/
+  npm run preview      Preview production build locally
+  npm run check        Typecheck + lint + tests (run before PRs)
+  npm run sync:species-files   Regenerate src/speciesFiles.ts from manifest
+
+
+--------------------------------------------------------------------------------
+DEPLOYING YOUR OWN COPY
+--------------------------------------------------------------------------------
+
+  1. Set .env with your values
+  2. npm run build
+  3. Upload everything inside dist/ to any static web host
+
+Works on Netlify, Vercel, Cloudflare Pages, cPanel public_html, etc.
+No Node.js needed on the server — it is a static SPA.
+
+
+--------------------------------------------------------------------------------
+HOW THE APP IS ORGANIZED
+--------------------------------------------------------------------------------
+
+  src/skinGenerator.ts   Generation logic, RNG, game color types
+  src/App.tsx            Main UI and state
+  src/DinoPreview.tsx    SVG 2D preview
+  src/DinoPreview3D.tsx  3D preview (needs VITE_DINO_ASSET_BASE)
+  src/presets.ts         Built-in skin presets
+  src/urlState.ts        Share URL encode/decode
+  src/supabase.ts        Gallery / save / photos client
+  supabase/migrations/   Database schema (run on YOUR Supabase project)
+
+See CLAUDE.md for skin JSON format, glitch modes, and architecture detail.
+
+
+--------------------------------------------------------------------------------
+CONTRIBUTING
+--------------------------------------------------------------------------------
+
+  1. Fork the repo
+  2. Create a branch
+  3. npm run check  (must pass)
+  4. Open a pull request
+
+Do not commit .env, API keys, or links to personal asset hosting.
+If you change the asset manifest structure, run sync:species-files and include
+the updated src/speciesFiles.ts in your PR.
+
+
+================================================================================
